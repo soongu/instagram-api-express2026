@@ -133,3 +133,43 @@ Content-Type: application/json
 
 ### 모든 기기에서 로그아웃
 POST http://localhost:3000/api/v2/auth/logout-all
+
+### 이메일로 가입
+POST http://localhost:3000/api/v2/auth/signup
+Content-Type: application/json
+
+{
+  "emailOrPhone": "yerin@example.com",
+  "name": "정예린",
+  "username": "yerin",
+  "password": "yerin1234"
+}
+
+### 휴대폰 번호로 가입
+POST http://localhost:3000/api/v2/auth/signup
+Content-Type: application/json
+
+{
+  "emailOrPhone": "01077771234",
+  "name": "오지호",
+  "username": "jiho",
+  "password": "jiho1234"
+}
+
+### 이메일로 로그인
+POST http://localhost:3000/api/v2/auth/login
+Content-Type: application/json
+
+{
+  "username": "yerin@example.com",
+  "password": "yerin1234"
+}
+
+### 휴대폰 번호로 로그인
+POST http://localhost:3000/api/v2/auth/login
+Content-Type: application/json
+
+{
+  "username": "010-7777-1234",
+  "password": "jiho1234"
+}
