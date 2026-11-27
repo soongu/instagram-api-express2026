@@ -21,3 +21,15 @@ DELETE http://localhost:4072/api/reviews/1/helpful/me
 
 ### 한 번 더 취소
 DELETE http://localhost:4072/api/reviews/1/helpful/me
+
+### seungwoo로 로그인 - 수업 백엔드
+POST http://localhost:3000/api/v2/auth/login
+Content-Type: application/json
+
+{
+  "username": "seungwoo",
+  "password": "seungwoo1234"
+}
+
+### seungwoo가 nayeon의 리뷰 2에 «도움이 돼요»
+PUT http://localhost:4072/api/reviews/2/helpful/me
