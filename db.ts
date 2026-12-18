@@ -1,4 +1,4 @@
-// ~/instagram-api/db.js
+// ~/instagram-api/db.ts
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 

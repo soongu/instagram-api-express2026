@@ -4,11 +4,12 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js",
+    "start": "tsx app.js",
     "build": "prisma generate && prisma migrate deploy",
-    "dev": "node --watch --env-file=.env app.js",
-    "seed": "node --env-file=.env seed.js",
-    "test": "vitest run"
+    "dev": "tsx --watch --env-file=.env app.js",
+    "seed": "tsx --env-file=.env seed.js",
+    "test": "vitest run",
+    "typecheck": "tsc"
   },
   "type": "module",
   "private": true,
@@ -28,14 +29,22 @@
     "prisma": "^7.10.0",
     "socket.io": "^4.8.4",
     "swagger-ui-express": "^5.0.1",
+    "tsx": "^4.23.16",
     "ws": "^8.23.0",
     "zod": "^4.6.2"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/passport": "^1.0.17",
+    "@types/swagger-ui-express": "^4.1.8",
     "httpyac": "^6.16.7",
     "mongoose": "^9.9.5",
     "pg": "^8.23.0",
     "supertest": "^7.2.2",
+    "typescript": "^7.1.2",
     "vite": "^8.2.2",
     "vitest": "^5.0.0"
   }
