@@ -1,5 +1,6 @@
 // ~/instagram-api/app.ts
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -107,7 +108,7 @@ app.use((req, res, next) => {
   next(new NotFoundError('ROUTE_NOT_FOUND'));
 });
 
-app.use((err, req, res, next) => {
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
     next(err);
     return;
@@ -119,7 +120,11 @@ app.use((err, req, res, next) => {
   }
 
   // express.json() 이 본문을 읽지 못했다 — 상태 코드(400 · 413 …)는 그 에러에 들어 있다.
-  if (err.status) {
+  if (
+    err instanceof Error &&
+    'status' in err &&
+    typeof err.status === 'number'
+  ) {
     sendError(req, res, new HttpError(err.status, 'INVALID_BODY'));
     return;
   }

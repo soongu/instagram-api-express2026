@@ -1,7 +1,8 @@
 // ~/instagram-api/middlewares/params.js
 import { NotFoundError } from '../errors.js';
+import type { Request, Response, NextFunction } from 'express';
 
-export function parseId(req, res, next) {
+export function parseId(req: Request, res: Response, next: NextFunction) {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id)) {
@@ -10,10 +11,12 @@ export function parseId(req, res, next) {
   }
 
   req.postId = id;
+
   next();
 }
 
-export function parseUserId(req, res, next) {
+
+export function parseUserId(req: Request, res: Response, next: NextFunction) {
   const userId = Number(req.params.userId);
 
   if (!Number.isInteger(userId)) {
@@ -25,7 +28,7 @@ export function parseUserId(req, res, next) {
   next();
 }
 
-export function parseCommentId(req, res, next) {
+export function parseCommentId(req: Request, res: Response, next: NextFunction) {
   const commentId = Number(req.params.commentId);
 
   if (!Number.isInteger(commentId)) {
@@ -37,7 +40,7 @@ export function parseCommentId(req, res, next) {
   next();
 }
 
-export function parseConversationId(req, res, next) {
+export function parseConversationId(req: Request, res: Response, next: NextFunction) {
   const conversationId = Number(req.params.id);
 
   if (!Number.isInteger(conversationId)) {
@@ -49,7 +52,7 @@ export function parseConversationId(req, res, next) {
   next();
 }
 
-export function parseNotificationId(req, res, next) {
+export function parseNotificationId(req: Request, res: Response, next: NextFunction) {
   const notificationId = Number(req.params.id);
 
   if (!Number.isInteger(notificationId)) {

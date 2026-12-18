@@ -44,8 +44,14 @@ export const MESSAGES = {
   INTERNAL_ERROR: '서버에서 문제가 생겼어요',
 };
 
+// 에러 코드 - MESSAGES 의 키 가운데 하나
+export type ErrorCode = keyof typeof MESSAGES;
+
 export class HttpError extends Error {
-  constructor(status, code) {
+  status: number;
+  code: ErrorCode;  
+
+  constructor(status: number, code: ErrorCode) {
     super(MESSAGES[code]);
     this.status = status;
     this.code = code;
@@ -53,38 +59,41 @@ export class HttpError extends Error {
 }
 
 export class NotFoundError extends HttpError {
-  constructor(code) {
+  constructor(code: ErrorCode) {
     super(404, code);
   }
 }
 
 export class BadRequestError extends HttpError {
-  constructor(code, details) {
+  
+  details: unknown;
+
+  constructor(code: ErrorCode, details?: unknown) {
     super(400, code);
     this.details = details;
   }
 }
 
 export class UnauthorizedError extends HttpError {
-  constructor(code) {
+  constructor(code: ErrorCode) {
     super(401, code);
   }
 }
 
 export class ForbiddenError extends HttpError {
-  constructor(code) {
+  constructor(code: ErrorCode) {
     super(403, code);
   }
 }
 
 export class ConflictError extends HttpError {
-  constructor(code) {
+  constructor(code: ErrorCode) {
     super(409, code);
   }
 }
 
 export class MethodNotAllowedError extends HttpError {
-  constructor(code) {
+  constructor(code: ErrorCode) {
     super(405, code);
   }
 }
