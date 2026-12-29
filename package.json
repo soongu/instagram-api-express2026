@@ -34,9 +34,6 @@
     "zod": "^4.6.2"
   },
   "devDependencies": {
-<<<<<<< HEAD
-    "mongoose": "^9.9.5"
-=======
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
@@ -50,6 +47,5 @@
     "typescript": "^7.1.2",
     "vite": "^8.2.2",
     "vitest": "^5.0.0"
->>>>>>> p4-15
   }
 }
