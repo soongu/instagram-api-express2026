@@ -2,16 +2,20 @@
 import { randomUUID } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { prisma } from '../db.js';
 import { s3, BUCKET, photoKey, PHOTO_BASE_URL } from '../s3.js';
 import { EXTENSIONS } from '../middlewares/upload.js';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
-// uploads 폴더에서 파일을 지운다. 파일 하나를 못 지워도 멈추지 않고, 에러를 터미널에 찍고 다음 파일로 간다.
+// 사진 파일을 지운다. S3 로 옮기기 전에 받은 사진은 uploads 폴더에, 그 뒤에 받은 사진은 버킷에 있으니 두 곳에서 다 지운다.
+// 없는 파일을 지워도 에러가 나지 않는다(rm 의 force, S3 의 DeleteObject 둘 다).
+// 파일 하나를 못 지워도 멈추지 않고, 에러를 터미널에 찍고 다음 파일로 간다.
 export async function removeFiles(fileNames) {
   for (const fileName of fileNames) {
     try {
       await rm(path.join('uploads', fileName), { force: true });
+      await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: photoKey(fileName) }));
     } catch (error) {
       console.error(error);
     }
@@ -48,6 +52,32 @@ export async function savePhotos(uploaderId, files) {
 
   return fileNames;
 }
+
+// 서명 주소의 유효 시간 - 사진을 고르자마자 올리니 짧게 둔다. getSignedUrl 은 초 단위로 받는다.
+const UPLOAD_URL_LIFETIME = 5 * 60; // 5분(초)
+
+// 브라우저가 사진 한 장을 버킷에 바로 올릴 서명 주소를 만든다. 서버는 사진을 받지 않고 서명만 한다.
+export async function presignUpload(uploaderId, { contentType, size }) {
+  const fileName = randomUUID() + EXTENSIONS[contentType];
+
+  // 서버로 받을 때처럼 기록을 먼저 적는다 - 브라우저가 끝내 안 올려도 한 시간 정리 작업이 치운다.
+  await recordUploads(uploaderId, [fileName]);
+
+  const command = new PutObjectCommand({
+    Bucket: BUCKET,
+    Key: photoKey(fileName),
+    ContentType: contentType,
+    ContentLength: size,
+  });
+  // 종류와 크기를 서명에 넣는다 - 브라우저가 다른 종류나 다른 크기로 보내면 S3 가 거절한다.
+  const uploadUrl = await getSignedUrl(s3, command, {
+    expiresIn: UPLOAD_URL_LIFETIME,
+    signableHeaders: new Set(['content-type', 'content-length']),
+  });
+
+  return { uploadUrl, imageUrl: PHOTO_BASE_URL + fileName };
+}
+
 
 // 올린 지 이만큼이 지나도록 아무 데도 쓰지 않은 사진은 치운다 - 사진을 올리고 글을 쓰기에 넉넉한 시간이다.
 const UNUSED_UPLOAD_LIFETIME = 60 * 60 * 1000; // 1시간(밀리초)

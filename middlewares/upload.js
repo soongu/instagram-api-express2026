@@ -10,11 +10,13 @@ export const EXTENSIONS = {
   'image/gif': '.gif',
 };
 
+export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+
 const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: MAX_IMAGE_SIZE },
   fileFilter: (req, file, cb) => {
     if (!EXTENSIONS[file.mimetype]) {
       cb(new BadRequestError('NOT_AN_IMAGE'));

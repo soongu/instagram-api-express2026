@@ -1,0 +1,61 @@
+### jaehoon으로 로그인
+POST http://localhost:3000/api/v2/auth/login
+Content-Type: application/json
+
+{
+  "username": "jaehoon",
+  "password": "jaehoon1234"
+}
+
+### 사진이 아닌 종류
+POST http://localhost:3000/api/v2/uploads/presigned
+Content-Type: application/json
+
+{
+  "contentType": "text/html",
+  "size": 38232
+}
+
+### 5MB가 넘는 크기
+POST http://localhost:3000/api/v2/uploads/presigned
+Content-Type: application/json
+
+{
+  "contentType": "image/jpeg",
+  "size": 6291456
+}
+
+### 서명 주소 받기
+# @name presigned
+POST http://localhost:3000/api/v2/uploads/presigned
+Content-Type: application/json
+
+{
+  "contentType": "image/jpeg",
+  "size": 38232
+}
+
+### 서명 주소로 다른 종류를 올리기
+PUT {{presigned.data.uploadUrl}}
+Content-Type: image/png
+
+< ./photos/beach.jpg
+
+### 서명 주소로 사진 올리기
+PUT {{presigned.data.uploadUrl}}
+Content-Type: image/jpeg
+
+< ./photos/beach.jpg
+
+### 올린 사진 열기
+GET {{presigned.data.imageUrl}}
+
+### 그 사진으로 게시물 만들기
+POST http://localhost:3000/api/v2/posts
+Content-Type: application/json
+
+{
+  "imageUrls": ["{{presigned.data.imageUrl}}"],
+  "postAlt": "바닷가 사진",
+  "content": "브라우저에서 바로 올린 사진"
+}

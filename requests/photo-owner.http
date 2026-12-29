@@ -54,7 +54,7 @@ Content-Type: application/json
 DELETE http://localhost:3000/api/v2/posts/{{seoyeonPost.data.id}}
 
 ### 사진 열기
-GET http://localhost:3000{{uploaded.data.imageUrls[0]}}
+GET {{uploaded.data.imageUrls[0]}}
 
 ### jaehoon의 게시물 다시 보기
 GET http://localhost:3000/api/v2/posts/{{jaehoonPost.data.id}}
@@ -82,4 +82,4 @@ Content-Type: application/json
 DELETE http://localhost:3000/api/v2/posts/{{jaehoonPost.data.id}}
 
 ### 사진 다시 열기
-GET http://localhost:3000{{uploaded.data.imageUrls[0]}}
+GET {{uploaded.data.imageUrls[0]}}

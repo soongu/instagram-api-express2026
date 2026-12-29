@@ -1,6 +1,6 @@
-// ~/instagram-api/middlewares/params.js
-import { NotFoundError } from '../errors.js';
+// ~/instagram-api/middlewares/params.ts
 import type { Request, Response, NextFunction } from 'express';
+import { NotFoundError } from '../errors.js';
 
 export function parseId(req: Request, res: Response, next: NextFunction) {
   const id = Number(req.params.id);
@@ -11,10 +11,17 @@ export function parseId(req: Request, res: Response, next: NextFunction) {
   }
 
   req.postId = id;
-
   next();
 }
 
+// parseId 가 담은 게시물 번호를 꺼낸다 - 주소에 :id 가 없는 라우트에서 읽었다면 우리 코드의 실수라 500 으로 끝낸다.
+export function postIdOf(req: Request): number {
+  if (req.postId === undefined) {
+    throw new Error('parseId 를 거치지 않은 요청에서 postId 를 읽었어요');
+  }
+
+  return req.postId;
+}
 
 export function parseUserId(req: Request, res: Response, next: NextFunction) {
   const userId = Number(req.params.userId);
@@ -28,7 +35,11 @@ export function parseUserId(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-export function parseCommentId(req: Request, res: Response, next: NextFunction) {
+export function parseCommentId(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const commentId = Number(req.params.commentId);
 
   if (!Number.isInteger(commentId)) {
@@ -40,7 +51,11 @@ export function parseCommentId(req: Request, res: Response, next: NextFunction) 
   next();
 }
 
-export function parseConversationId(req: Request, res: Response, next: NextFunction) {
+export function parseConversationId(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const conversationId = Number(req.params.id);
 
   if (!Number.isInteger(conversationId)) {
@@ -52,7 +67,11 @@ export function parseConversationId(req: Request, res: Response, next: NextFunct
   next();
 }
 
-export function parseNotificationId(req: Request, res: Response, next: NextFunction) {
+export function parseNotificationId(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const notificationId = Number(req.params.id);
 
   if (!Number.isInteger(notificationId)) {

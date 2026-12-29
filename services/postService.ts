@@ -1,5 +1,4 @@
 // ~/instagram-api/services/postService.ts
-import path from 'node:path';
 import type { z } from 'zod';
 import { Prisma, type Role } from '../generated/prisma/client.js';
 import { prisma } from '../db.js';

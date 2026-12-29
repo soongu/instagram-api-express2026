@@ -9,8 +9,12 @@ if (!S3_BUCKET || !AWS_REGION) {
 
 export const BUCKET = S3_BUCKET;
 
-// 키는 적지 않는다 - SDK 가 실행된 컴퓨터에서 자격 증명을 찾아 요청에 서명한다.
-export const s3 = new S3Client({ region: AWS_REGION });
+export const s3 = new S3Client({
+  region: AWS_REGION,
+  // 체크섬은 요청에 꼭 필요할 때만 붙인다. 기본값이면 서명 주소에 빈 본문의 체크섬이 미리 들어가
+  // 브라우저가 나중에 보내는 사진과 맞지 않는다.
+  requestChecksumCalculation: 'WHEN_REQUIRED',
+});
 
 // 우리 사진은 버킷의 uploads/ 아래에 둔다 - 버킷 정책이 이 아래만 누구나 읽게 열어 두었다.
 export const photoKey = (fileName: string) => `uploads/${fileName}`;
