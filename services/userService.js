@@ -1,6 +1,5 @@
 // ~/instagram-api/services/userService.js
 import { randomInt, randomUUID } from 'node:crypto';
-import path from 'node:path';
 import bcrypt from 'bcrypt';
 import { prisma } from '../db.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../errors.js';
@@ -301,17 +300,27 @@ export async function unlinkSocialAccount(userId, provider) {
 // 앞 사진의 기록을 지우는 일, 새 사진의 기록에 «이 사람의 프로필 사진» 이라고 적는 일,
 // 주소를 바꾸는 일을 한 트랜잭션으로 묶는다.
 export async function updateProfileImage(userId, imageUrl) {
-  const fileName = path.basename(imageUrl);
+  // 우리가 받은 사진의 주소가 아니면 기록에서 찾을 것도 없다.
+  const fileName = uploadService.uploadedFileName(imageUrl);
+  if (fileName === null) throw new BadRequestError('IMAGE_NOT_AVAILABLE');
 
   const [profile, previous] = await prisma.$transaction(async (tx) => {
     // 앞 프로필 사진의 기록을 먼저 지운다 - 한 사람의 프로필 사진 기록은 하나뿐이라 남아 있으면 새 사진을 못 적는다.
-    const previous = await tx.upload.findUnique({ where: { profileUserId: userId }, select: { fileName: true } });
+    const previous = await tx.upload.findUnique({
+      where: { profileUserId: userId },
+      select: { fileName: true },
+    });
     if (previous) await tx.upload.delete({ where: { profileUserId: userId } });
 
     // 내가 올렸고 아직 게시물에도 프로필에도 쓰지 않은 사진의 기록에만 적는다.
     // 적은 기록이 하나가 아니면 남의 사진이거나 이미 쓴 사진이거나 없는 사진이다.
     const { count } = await tx.upload.updateMany({
-      where: { fileName, uploaderId: userId, postId: null, profileUserId: null },
+      where: {
+        fileName,
+        uploaderId: userId,
+        postId: null,
+        profileUserId: null,
+      },
       data: { profileUserId: userId },
     });
     if (count !== 1) throw new BadRequestError('IMAGE_NOT_AVAILABLE');

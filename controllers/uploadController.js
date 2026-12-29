@@ -2,6 +2,8 @@
 import * as uploadService from '../services/uploadService.js';
 import { BadRequestError } from '../errors.js';
 import { sendData } from '../responses.js';
+import { PHOTO_BASE_URL } from '../s3.js';
+
 
 // 파일은 앞의 uploadImages 미들웨어가 이미 저장했다 — 여기서는 누가 올렸는지 적고, 저장된 파일의 주소를 돌려준다.
 export async function create(req, res) {
@@ -9,11 +11,10 @@ export async function create(req, res) {
     throw new BadRequestError('NO_IMAGES');
   }
 
-  const fileNames = req.files.map((file) => file.filename);
-  await uploadService.recordUploads(res.locals.userId, fileNames);
+  const fileNames = await uploadService.savePhotos(res.locals.userId, req.files);
 
-  // 서버 주소는 빼고 «/uploads/파일 이름» 만 돌려준다 — 게시물의 imageUrls 에 이대로 싣는다.
-  const imageUrls = fileNames.map((fileName) => `/uploads/${fileName}`);
+  // 버킷에 있는 사진의 주소를 돌려준다 - 게시물의 imageUrls 에 이대로 싣는다.
+  const imageUrls = fileNames.map((fileName) => PHOTO_BASE_URL + fileName);
 
   res.status(201);
   sendData(res, { imageUrls });

@@ -282,10 +282,10 @@ export async function createPost({
   // 해시태그는 아무것도 쓰기 전에 뽑는다 — 규칙에 안 맞으면 여기서 400 이 나고 게시물도 안 생긴다.
   const names = extractHashtags(data.content);
 
-  // 우리 서버에 올린 사진(/uploads/…)만 기록에서 찾는다. 바깥 주소(https://…)는 우리 파일이 아니라 그대로 넣는다.
+  // 우리가 받은 사진(옛 /uploads/… 와 버킷 주소)만 기록에서 찾는다. 바깥 주소는 우리 파일이 아니라 그대로 넣는다.
   const fileNames = imageUrls
-    .filter((imageUrl) => imageUrl.startsWith('/uploads/'))
-    .map((imageUrl) => path.basename(imageUrl));
+    .map((imageUrl) => uploadService.uploadedFileName(imageUrl))
+    .filter((fileName) => fileName !== null);
 
   try {
     // 게시물 만들기와, 사진 기록에 그 게시물을 적는 일을 한 트랜잭션으로 묶는다 — 사진을 못 넣으면 게시물 만들기도 없던 일이 된다.
