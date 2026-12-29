@@ -4,7 +4,7 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "start": "tsx app.js",
+    "start": "tsx --env-file-if-exists=.env app.js",
     "build": "prisma generate && prisma migrate deploy",
     "dev": "tsx --watch --env-file=.env app.js",
     "seed": "tsx --env-file=.env seed.js",
