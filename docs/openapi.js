@@ -625,7 +625,7 @@ export const openapi = {
             properties: { id: { type: 'integer' }, username: { type: 'string' }, profileImage: { type: ['string', 'null'] } },
           },
           thumbnailUrl: { type: ['string', 'null'], description: '그 게시물의 첫 사진 - 팔로우 알림은 null' },
-          message: { type: 'string', description: '패널에 보일 문장 - 예 «seoyeon님이 회원님의 게시물을 좋아해요»' },
+          message: { type: 'string', description: '패널에 보일 문장 - 예 «nayeon님이 회원님의 게시물을 좋아해요»' },
         },
       },
       UnseenNotifications: {

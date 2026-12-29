@@ -1,5 +1,6 @@
-// ~/instagram-api/app.js
+// ~/instagram-api/app.ts
 import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -37,9 +38,13 @@ passport.use('kakao', kakaoStrategy);
 passport.use('naver', naverStrategy);
 
 const app = express();
+// 요청을 허락할 화면 주소 - .env 의 CORS_ORIGIN 을 읽는다. 없으면 서버가 뜰 때 멈춘다.
+const CORS_ORIGIN = process.env.CORS_ORIGIN;
+if (!CORS_ORIGIN) {
+  throw new Error('.env에 CORS_ORIGIN이 없어요');
+}
 
-const allowedOrigins = process.env.CORS_ORIGIN.split(',').map((one) => one.trim());
-
+const allowedOrigins = CORS_ORIGIN.split(',').map((one) => one.trim());
 app.use(logger);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: allowedOrigins }));
@@ -103,7 +108,7 @@ app.use((req, res, next) => {
   next(new NotFoundError('ROUTE_NOT_FOUND'));
 });
 
-app.use((err, req, res, next) => {
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
     next(err);
     return;
@@ -115,7 +120,11 @@ app.use((err, req, res, next) => {
   }
 
   // express.json() 이 본문을 읽지 못했다 — 상태 코드(400 · 413 …)는 그 에러에 들어 있다.
-  if (err.status) {
+  if (
+    err instanceof Error &&
+    'status' in err &&
+    typeof err.status === 'number'
+  ) {
     sendError(req, res, new HttpError(err.status, 'INVALID_BODY'));
     return;
   }

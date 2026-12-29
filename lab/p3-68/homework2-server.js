@@ -20,10 +20,10 @@ const seoul = (day, hour, minute) => new Date(Date.UTC(2026, 10, day, hour - 9, 
 // 과제 [응용] 서버는 둘째 페이지에도 안 읽은 알림(2)이 있다 - 받아 둔 페이지를 모두 고쳐야 일곱 줄이 다 읽은 줄이 된다.
 const notices = [
   { id: 1, from: 'jaehoon', reviewId: 3, isRead: true, createdAt: seoul(20, 9, 5) },
-  { id: 2, from: 'seoyeon', reviewId: 3, isRead: false, createdAt: seoul(21, 13, 40) },
+  { id: 2, from: 'nayeon', reviewId: 3, isRead: false, createdAt: seoul(21, 13, 40) },
   { id: 3, from: 'taeyang', reviewId: 5, isRead: false, createdAt: seoul(22, 18, 12) },
   { id: 4, from: 'minji', reviewId: 3, isRead: false, createdAt: seoul(24, 8, 30) },
-  { id: 5, from: 'doyun', reviewId: 5, isRead: true, createdAt: seoul(25, 21, 3) },
+  { id: 5, from: 'seungwoo', reviewId: 5, isRead: true, createdAt: seoul(25, 21, 3) },
   { id: 6, from: 'boram', reviewId: 3, isRead: false, createdAt: seoul(26, 11, 47) },
   { id: 7, from: 'jiwon', reviewId: 5, isRead: false, createdAt: seoul(27, 10, 20) },
 ];

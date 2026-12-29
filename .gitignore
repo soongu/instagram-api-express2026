@@ -52,3 +52,6 @@ lab/generated-p2-35/
 .p2-38-run/
 .p2-38-noenv/
 .p2-38-watch/
+
+# prisma generate 가 만드는 Prisma Client - 스키마로 언제든 다시 만들 수 있어요
+/generated/

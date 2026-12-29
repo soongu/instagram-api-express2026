@@ -16,22 +16,22 @@ GET http://localhost:3000/api/v2/notifications?limit=2
 ### 알림 하나를 읽음으로
 PATCH http://localhost:3000/api/v2/notifications/1/read
 
-### seoyeon으로 로그인
+### nayeon으로 로그인
 POST http://localhost:3000/api/v2/auth/login
 Content-Type: application/json
 
 {
-  "username": "seoyeon",
-  "password": "instagram1234"
+  "username": "nayeon",
+  "password": "nayeon1234"
 }
 
-### seoyeon이 jaehoon의 게시물 1에 좋아요
+### nayeon이 jaehoon의 게시물 1에 좋아요
 PUT http://localhost:3000/api/v2/posts/1/likes/me
 
-### seoyeon이 좋아요 취소
+### nayeon이 좋아요 취소
 DELETE http://localhost:3000/api/v2/posts/1/likes/me
 
-### seoyeon이 jaehoon의 게시물 1에 댓글
+### nayeon이 jaehoon의 게시물 1에 댓글
 POST http://localhost:3000/api/v2/posts/1/comments
 Content-Type: application/json
 
@@ -39,44 +39,64 @@ Content-Type: application/json
   "content": "여기 어디예요?"
 }
 
-### seoyeon이 jaehoon과 doyun을 멘션
+### nayeon이 jaehoon과 seungwoo를 멘션
 POST http://localhost:3000/api/v2/posts/1/comments
 Content-Type: application/json
 
 {
-  "content": "@jaehoon @doyun 다음 주에 같이 가요"
+  "content": "@jaehoon @seungwoo 다음 주에 같이 가요"
 }
 
-### doyun으로 로그인
+### seungwoo로 로그인
 POST http://localhost:3000/api/v2/auth/login
 Content-Type: application/json
 
 {
-  "username": "doyun",
-  "password": "instagram1234"
+  "username": "seungwoo",
+  "password": "seungwoo1234"
 }
 
-### doyun이 jaehoon을 팔로우
+### seungwoo가 jaehoon을 팔로우
 PUT http://localhost:3000/api/v2/profiles/jaehoon/followers/me
 
-### doyun이 팔로우 취소
+### seungwoo가 팔로우 취소
 DELETE http://localhost:3000/api/v2/profiles/jaehoon/followers/me
 
-### seoyeon이 jaehoon의 게시물 14에 좋아요
-PUT http://localhost:3000/api/v2/posts/14/likes/me
-
-### seoyeon이 jaehoon의 게시물 26에 좋아요
-PUT http://localhost:3000/api/v2/posts/26/likes/me
-
-### seoyeon이 게시물 26의 좋아요를 취소
-DELETE http://localhost:3000/api/v2/posts/26/likes/me
-
-### seoyeon이 게시물 14에 jaehoon과 doyun을 멘션
-POST http://localhost:3000/api/v2/posts/14/comments
+### jaehoon이 바다 사진 올리기
+POST http://localhost:3000/api/v2/posts
 Content-Type: application/json
 
 {
-  "content": "@jaehoon @doyun 여기 좋다"
+  "postAlt": "바다에 다녀왔어요",
+  "content": "주말에 바다에 다녀왔어요",
+  "imageUrls": ["https://picsum.photos/seed/sea/600/600"]
+}
+
+### jaehoon이 노을 사진 올리기
+POST http://localhost:3000/api/v2/posts
+Content-Type: application/json
+
+{
+  "postAlt": "노을 진 하늘",
+  "content": "노을빛 하늘이 오래 남았어요",
+  "imageUrls": ["https://picsum.photos/seed/sunset/600/600"]
+}
+
+### nayeon이 jaehoon의 게시물 6에 좋아요
+PUT http://localhost:3000/api/v2/posts/6/likes/me
+
+### nayeon이 jaehoon의 게시물 7에 좋아요
+PUT http://localhost:3000/api/v2/posts/7/likes/me
+
+### nayeon이 게시물 7의 좋아요를 취소
+DELETE http://localhost:3000/api/v2/posts/7/likes/me
+
+### nayeon이 게시물 6에 jaehoon과 seungwoo를 멘션
+POST http://localhost:3000/api/v2/posts/6/comments
+Content-Type: application/json
+
+{
+  "content": "@jaehoon @seungwoo 여기 좋다"
 }
 
 ### jaehoon이 알림 16을 읽음으로
@@ -88,5 +108,5 @@ GET http://localhost:3000/api/v2/notifications/unseen
 ### 알림 패널을 열었다
 PATCH http://localhost:3000/api/v2/notifications/seen
 
-### seoyeon이 게시물 14의 좋아요를 취소
-DELETE http://localhost:3000/api/v2/posts/14/likes/me
+### nayeon이 게시물 6의 좋아요를 취소
+DELETE http://localhost:3000/api/v2/posts/6/likes/me
