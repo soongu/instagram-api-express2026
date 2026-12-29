@@ -74,7 +74,7 @@ app.use('/uploads', express.static('uploads', { maxAge: '1y', immutable: true })
 app.use(express.static('public'));
 
 app.get('/', (req, res) => {
-  res.send('인스타그램 서버가 살아 있어요');
+  res.send('인스타그램 서버가 아마존에 살아 있어요');
 });
 
 // API 라우터 넷을 라우터 하나로 모은다 — 같은 API 를 두 주소에 붙이려고.
