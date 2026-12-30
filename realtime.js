@@ -143,3 +143,9 @@ export function startRealtime(server) {
     });
   });
 }
+
+// 서버를 끌 때 부른다 - 열린 연결을 모두 닫고 붙여 둔 HTTP 서버도 닫는다.
+// HTTP 서버는 처리 중인 요청이 끝나야 닫히고, 다 닫히면 done 을 부른다.
+export function stopRealtime(done) {
+  io.close(done);
+}

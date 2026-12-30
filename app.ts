@@ -28,7 +28,7 @@ import { googleStrategy } from './strategies/google.js';
 import { kakaoStrategy } from './strategies/kakao.js';
 import { naverStrategy } from './strategies/naver.js';
 import * as uploadService from './services/uploadService.js';
-import { startRealtime } from './realtime.js';
+import { startRealtime, stopRealtime } from './realtime.js';
 import swaggerUi from 'swagger-ui-express';
 import { openapi } from './docs/openapi.js';
 
@@ -161,3 +161,13 @@ const server = app.listen(PORT, (error) => {
 
 // 같은 서버에 Socket.IO 를 붙인다.
 startRealtime(server);
+
+// PM2 가 끄라고 보내는 SIGINT, kill 명령이 보내는 SIGTERM 을 받으면
+// 새 연결은 받지 않고, 처리 중인 요청을 마친 뒤에 끈다.
+function shutDown(signal: NodeJS.Signals) {
+  console.log(`${signal} 신호를 받았어요. 처리 중인 요청을 마치고 꺼요.`);
+  stopRealtime(() => process.exit(0));
+}
+
+process.on('SIGINT', shutDown);
+process.on('SIGTERM', shutDown);
