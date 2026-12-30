@@ -1,5 +1,5 @@
 ### jaehoon으로 로그인
-POST http://localhost:3000/api/v2/auth/login
+POST http://13.209.69.36:3000/api/v2/auth/login
 Content-Type: application/json
 
 {

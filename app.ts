@@ -153,7 +153,9 @@ setInterval(cleanUpUploads, CLEANUP_INTERVAL);
 
 const PORT = process.env.PORT ?? 3000;
 
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, (error) => {
+  // 포트를 잡지 못했으면(다른 프로세스가 이미 쓰는 중이면) 기다린다고 말하지 말고 멈춘다.
+  if (error) throw error;
   console.log(`서버가 ${PORT}번 포트에서 기다리고 있어요.`);
 });
 
