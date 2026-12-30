@@ -13,6 +13,16 @@ module.exports = {
       exec_mode: 'cluster',
       // 하나만 - 둘 이상이면 Socket.IO 연결이 프로세스마다 따로 있어 폴링이 400 으로 끊긴다.
       instances: 1,
+      // 프로세스 번호가 바뀌어도 로그 파일 이름은 그대로 - instagram-out.log · instagram-error.log
+      merge_logs: true,
+      // 로그 줄마다 찍힌 시각을 앞에 붙인다.
+      time: true,
+      // 끄라고 보낸 뒤 5초까지 기다린다(기본 1.6초) - 앱이 스스로 끄는 4초보다 길어야 한다.
+      kill_timeout: 5000,
+      // 배포한 서버라는 표시 - 개발용 주소를 붙이지 않고, 토큰 쿠키를 https 로만 보낸다.
+      env: {
+        NODE_ENV: 'production',
+      },
     },
   ],
 };

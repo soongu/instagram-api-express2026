@@ -8,12 +8,12 @@ import { readToken } from '../middlewares/auth.js';
 import { SESSION_LIFETIME } from '../services/sessionService.js';
 import { tempCookie } from '../strategies/stateStore.js';
 
-// 토큰 둘을 쿠키에 담는다 — 둘 다 스크립트가 못 읽게 httpOnly, 둘 다 로그인 기록이 남는 7일 동안.
-// Access 토큰 자체는 15분이면 끝나지만, 쿠키가 먼저 사라지면 서버는 «기한이 지난 토큰»인지 «로그인하지 않은 요청»인지 모른다.
-// Refresh 토큰은 /api/v2/auth 로 시작하는 인증 주소에만 실려 가게 path 를 좁힌다.
+// 배포한 서버(NODE_ENV=production)에서는 secure 를 켜서 https 로 오가는 요청에만 쿠키가 실린다 - 개발할 때 http://localhost 는 그대로.
+const secure = process.env.NODE_ENV === 'production';
+
 function setTokenCookies(res, { accessToken, refreshToken }) {
-  res.cookie('accessToken', accessToken, { httpOnly: true, sameSite: 'lax', maxAge: SESSION_LIFETIME });
-  res.cookie('refreshToken', refreshToken, { httpOnly: true, sameSite: 'lax', path: '/api/v2/auth', maxAge: SESSION_LIFETIME });
+  res.cookie('accessToken', accessToken, { httpOnly: true, secure, sameSite: 'lax', maxAge: SESSION_LIFETIME });
+  res.cookie('refreshToken', refreshToken, { httpOnly: true, secure, sameSite: 'lax', path: '/api/v2/auth', maxAge: SESSION_LIFETIME });
 }
 
 // 토큰 쿠키 둘을 지우라고 알린다 — 쿠키는 이름과 path 가 같아야 같은 쿠키라, Refresh 쿠키는 path 를 함께 적는다.
