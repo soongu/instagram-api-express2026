@@ -1,5 +1,6 @@
 // ~/instagram-api/schemas/authSchema.js
 import { z } from 'zod';
+import { isValidUsername } from '../utils/username.js';
 
 // 로그인은 로그인 칸의 값과 비밀번호를 함께 받는다 - 값은 사용자 이름 · 이메일 · 휴대폰 번호 가운데 하나다.
 // 필드 이름은 처음부터 쓰던 username 그대로 둔다 - 화면의 입력칸 이름도 username 이다.
@@ -32,7 +33,8 @@ export const signupSchema = z.object({
       error: '사용자 이름은 영문, 숫자, 밑줄(_), 마침표(.)만 쓸 수 있어요',
     })
     // 로그인 칸은 휴대폰 번호 모양의 값을 휴대폰 번호로 찾는다 - 그런 사용자 이름은 그 이름으로 로그인할 수 없어서 가입 때 막는다.
-    .refine((value) => !PHONE.test(value), { error: '휴대폰 번호 모양은 사용자 이름으로 쓸 수 없어요' }),
+    .refine((value) => !PHONE.test(value), { error: '휴대폰 번호 모양은 사용자 이름으로 쓸 수 없어요' })
+    .refine(isValidUsername, { error: '마침표는 사용자 이름의 처음과 끝에 쓸 수 없고, 두 개를 붙여 쓸 수도 없어요' }),
   password: z
     .string()
     .min(8, { error: '비밀번호는 8자 이상이어야 해요' })

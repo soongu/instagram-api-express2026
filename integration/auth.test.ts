@@ -61,4 +61,21 @@ describe('POST /api/v2/auth/signup', () => {
 
     expect(response.status).toBe(201);
   });
+
+  test('마침표 두 개를 붙여 쓴 사용자 이름이면 400을 받는다', async () => {
+    const response = await request(app)
+      .post('/api/v2/auth/signup')
+      .send({
+        emailOrPhone: 'jiwoo@example.com',
+        name: '박지우',
+        username: 'ji..woo',
+        password: 'jiwoo12345',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details.properties.username.errors).toEqual([
+      '마침표는 사용자 이름의 처음과 끝에 쓸 수 없고, 두 개를 붙여 쓸 수도 없어요',
+    ]);
+  });
+
 });
