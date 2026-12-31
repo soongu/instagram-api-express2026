@@ -87,7 +87,7 @@ export async function getPosts({
     take: limit + 1,
   });
 
-  const hasNext = posts.length > limit;
+  const hasNext = posts.length > limit; 
   const page = posts.slice(0, limit);
   const last = page[page.length - 1];
 

@@ -14,6 +14,11 @@ describe('normalizeHashtag', () => {
 
 
 describe('extractHashtags', () => {
+
+  it('글 없이 올린 게시물이면 빈 배열을 돌려준다', () => {
+    expect(extractHashtags(undefined)).toEqual([]);
+  });
+
   it('글에 나온 차례대로 해시태그 이름을 돌려준다', () => {
     expect(extractHashtags('오늘은 #서울 #Cafe 투어')).toEqual(['서울', 'cafe']);
   });

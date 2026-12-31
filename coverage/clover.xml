@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1798681615423" clover="3.2.0">
+  <project timestamp="1798681615423" name="All files">
+    <metrics statements="31" coveredstatements="26" conditionals="12" coveredconditionals="12" methods="13" coveredmethods="8" elements="56" coveredelements="46" complexity="0" loc="31" ncloc="31" packages="2" files="3" classes="3"/>
+    <package name="instagram-api-express2026">
+      <metrics statements="11" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="7" coveredmethods="2"/>
+      <file name="errors.ts" path="/Users/superstar/develop/2026-codeit-fs-16/codeit-fs-16-instagram/instagram-api-express2026/errors.ts">
+        <metrics statements="11" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="7" coveredmethods="2"/>
+        <line num="5" count="2" type="stmt"/>
+        <line num="55" count="4" type="stmt"/>
+        <line num="56" count="4" type="stmt"/>
+        <line num="57" count="4" type="stmt"/>
+        <line num="63" count="0" type="stmt"/>
+        <line num="72" count="4" type="stmt"/>
+        <line num="73" count="4" type="stmt"/>
+        <line num="79" count="0" type="stmt"/>
+        <line num="85" count="0" type="stmt"/>
+        <line num="91" count="0" type="stmt"/>
+        <line num="97" count="0" type="stmt"/>
+      </file>
+    </package>
+    <package name="instagram-api-express2026.utils">
+      <metrics statements="20" coveredstatements="20" conditionals="12" coveredconditionals="12" methods="6" coveredmethods="6"/>
+      <file name="cursor.ts" path="/Users/superstar/develop/2026-codeit-fs-16/codeit-fs-16-instagram/instagram-api-express2026/utils/cursor.ts">
+        <metrics statements="9" coveredstatements="9" conditionals="4" coveredconditionals="4" methods="3" coveredmethods="3"/>
+        <line num="9" count="1" type="stmt"/>
+        <line num="10" count="3" type="stmt"/>
+        <line num="24" count="2" type="stmt"/>
+        <line num="37" count="4" type="stmt"/>
+        <line num="38" count="4" type="stmt"/>
+        <line num="40" count="1" type="stmt"/>
+        <line num="44" count="3" type="stmt"/>
+        <line num="46" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="50" count="2" type="stmt"/>
+      </file>
+      <file name="hashtags.js" path="/Users/superstar/develop/2026-codeit-fs-16/codeit-fs-16-instagram/instagram-api-express2026/utils/hashtags.js">
+        <metrics statements="11" coveredstatements="11" conditionals="8" coveredconditionals="8" methods="3" coveredmethods="3"/>
+        <line num="6" count="1" type="stmt"/>
+        <line num="7" count="1" type="stmt"/>
+        <line num="8" count="1" type="stmt"/>
+        <line num="13" count="71" type="stmt"/>
+        <line num="18" count="9" type="cond" truecount="2" falsecount="0"/>
+        <line num="21" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="24" count="8" type="stmt"/>
+        <line num="26" count="67" type="cond" truecount="2" falsecount="0"/>
+        <line num="27" count="1" type="stmt"/>
+        <line num="28" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="30" count="6" type="stmt"/>
+      </file>
+    </package>
+  </project>
+</coverage>
