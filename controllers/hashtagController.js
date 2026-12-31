@@ -5,8 +5,8 @@ import * as hashtagService from '../services/hashtagService.js';
 
 
 export async function suggestions(req, res) {
-  const { prefix } = res.locals.query;
-  const hashtags = await hashtagService.suggestHashtags({ prefix });
+  const { prefix, limit } = res.locals.query;
+  const hashtags = await hashtagService.suggestHashtags({ prefix, limit });
 
   sendData(res, hashtags);
 }

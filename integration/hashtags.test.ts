@@ -147,4 +147,24 @@ describe('GET /api/v2/hashtags/suggestions', () => {
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
   });
 
+  test('limit만큼 받는다', async () => {
+    const agent = await logIn();
+    await prisma.hashtag.createMany({
+      data: [
+        { name: '맛집', postCount: 5 },
+        { name: '카페', postCount: 4 },
+        { name: '맛스타그램', postCount: 2 },
+      ],
+    });
+
+    const response = await agent
+      .get('/api/v2/hashtags/suggestions')
+      .query({ limit: 2 });
+
+    expect(response.body.data).toEqual([
+      { name: '맛집', postCount: 5 },
+      { name: '카페', postCount: 4 },
+    ]);
+  });
+
 });
