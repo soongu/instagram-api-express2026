@@ -10,4 +10,6 @@ export default defineConfig({
   moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },
   // 테스트 파일보다 먼저 한 번 실행한다 - 환경 변수를 여기서 채운다.
   setupFiles: ['<rootDir>/jest.setup.ts'],
+  // 테스트마다 시작하기 전에 spyOn 으로 바꿔 둔 함수를 원래대로 돌려놓는다 - 앞 테스트의 호출 기록과 정해 둔 대답이 넘어오지 않는다.
+  restoreMocks: true,
 });
