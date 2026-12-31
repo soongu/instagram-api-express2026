@@ -8,7 +8,7 @@
     "build": "prisma generate && prisma migrate deploy",
     "dev": "tsx --watch --env-file=.env app.js",
     "seed": "tsx --env-file=.env seed.js",
-    "test": "vitest run",
+    "test": "jest",
     "typecheck": "tsc"
   },
   "type": "module",
@@ -36,6 +36,7 @@
     "zod": "^4.6.2"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
@@ -44,6 +45,7 @@
     "@types/passport": "^1.0.17",
     "@types/swagger-ui-express": "^4.1.8",
     "httpyac": "^6.16.7",
+    "jest": "^30.5.2",
     "mongoose": "^9.9.5",
     "pg": "^8.23.0",
     "supertest": "^7.2.2",
