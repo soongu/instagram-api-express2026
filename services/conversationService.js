@@ -5,7 +5,10 @@ import { encodeCursor, decodeCursor } from '../utils/cursor.js';
 
 // 사용자 이름으로 사람의 번호를 찾는다 - 없으면 404 다.
 async function findUserId(username) {
-  const user = await prisma.user.findUnique({ where: { username }, select: { id: true } });
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true },
+  });
 
   if (!user) throw new NotFoundError('USER_NOT_FOUND');
 
@@ -13,10 +16,20 @@ async function findUserId(username) {
 }
 
 // 대화방 한 줄에 실을 사람 정보
-const personFields = { id: true, username: true, name: true, profileImage: true };
+const personFields = {
+  id: true,
+  username: true,
+  name: true,
+  profileImage: true,
+};
 
 // 메시지 한 줄에 실을 값
-const messageFields = { id: true, senderId: true, content: true, createdAt: true };
+const messageFields = {
+  id: true,
+  senderId: true,
+  content: true,
+  createdAt: true,
+};
 
 // 대화방 한 줄 - 두 자리의 사람과 가장 최근 메시지 하나를 함께 받는다.
 // 가장 최근 메시지는 대화방 행에 적어 둔 번호로 그 메시지 한 행만 읽는다.
@@ -34,7 +47,9 @@ const conversationFields = {
 
 // 이 방에서 내 자리의 «지운 시각» - 내가 a 자리면 aClearedAt, b 자리면 bClearedAt 이다.
 function myClearedAt(conversation, myId) {
-  return conversation.participantAId === myId ? conversation.aClearedAt : conversation.bClearedAt;
+  return conversation.participantAId === myId
+    ? conversation.aClearedAt
+    : conversation.bClearedAt;
 }
 
 // 방마다 내가 안 읽은 메시지 수 - 상대가 보냈고, 아직 안 읽었고, 내가 지운 시각 뒤에 온 메시지를 센다.
@@ -50,26 +65,45 @@ async function countUnread(conversations, myId) {
       isRead: false,
       OR: conversations.map((conversation) => {
         const clearedAt = myClearedAt(conversation, myId);
-        return clearedAt ? { conversationId: conversation.id, createdAt: { gt: clearedAt } } : { conversationId: conversation.id };
+        return clearedAt
+          ? { conversationId: conversation.id, createdAt: { gt: clearedAt } }
+          : { conversationId: conversation.id };
       }),
     },
     _count: { _all: true },
   });
 
-  return new Map(groups.map((group) => [group.conversationId, group._count._all]));
+  return new Map(
+    groups.map((group) => [group.conversationId, group._count._all]),
+  );
 }
 
 // 두 자리 가운데 내가 아닌 쪽이 상대다. 응답에는 상대만 싣는다.
 // 메시지가 하나도 없는 방은 lastMessage 가 null 이다. 내가 지운 시각 전의 메시지도 미리보기로 주지 않는다.
 // 지운 시각은 그 사람만의 기록이라 응답에 싣지 않는다. 안 읽은 수는 countUnread 가 센 것을 받는다.
-function toConversation({ participantAId, participantA, participantB, aClearedAt, bClearedAt, lastMessage, ...conversation }, myId, unread) {
+function toConversation(
+  {
+    participantAId,
+    participantA,
+    participantB,
+    aClearedAt,
+    bClearedAt,
+    lastMessage,
+    ...conversation
+  },
+  myId,
+  unread,
+) {
   const iAmA = participantA.id === myId;
   const clearedAt = iAmA ? aClearedAt : bClearedAt;
 
   return {
     ...conversation,
     otherUser: iAmA ? participantB : participantA,
-    lastMessage: lastMessage && (!clearedAt || lastMessage.createdAt > clearedAt) ? lastMessage : null,
+    lastMessage:
+      lastMessage && (!clearedAt || lastMessage.createdAt > clearedAt)
+        ? lastMessage
+        : null,
     unreadCount: unread.get(conversation.id) ?? 0,
   };
 }
@@ -91,14 +125,24 @@ export async function openConversation(username, myId) {
   const pair = pairOf(myId, otherId);
 
   // 이미 있으면 행이 안 들어간다(count 0) - 팔로우할 때와 같은 방법이다.
-  const { count } = await prisma.conversation.createMany({ data: [pair], skipDuplicates: true });
+  const { count } = await prisma.conversation.createMany({
+    data: [pair],
+    skipDuplicates: true,
+  });
 
   const conversation = await prisma.conversation.findUnique({
     where: { participantAId_participantBId: pair },
     select: conversationFields,
   });
 
-  return { created: count > 0, conversation: toConversation(conversation, myId, await countUnread([conversation], myId)) };
+  return {
+    created: count > 0,
+    conversation: toConversation(
+      conversation,
+      myId,
+      await countUnread([conversation], myId),
+    ),
+  };
 }
 
 // 대화방 하나 - 목록의 한 줄과 같은 모양이다. 없는 방과 남의 방은 404 다.
@@ -111,7 +155,11 @@ export async function getConversation(conversationId, myId) {
     select: conversationFields,
   });
 
-  return toConversation(conversation, myId, await countUnread([conversation], myId));
+  return toConversation(
+    conversation,
+    myId,
+    await countUnread([conversation], myId),
+  );
 }
 
 // 커서 다음 행은 시각이 더 이르거나, 시각이 같고 번호가 더 작은 행이다 - 게시물 목록과 같은 차례다.
@@ -142,11 +190,21 @@ export async function getConversations(myId, { limit = 20, cursor }) {
           OR: [
             {
               participantAId: myId,
-              OR: [{ aClearedAt: null }, { lastMessageAt: { gt: prisma.conversation.fields.aClearedAt } }],
+              OR: [
+                { aClearedAt: null },
+                {
+                  lastMessageAt: { gt: prisma.conversation.fields.aClearedAt },
+                },
+              ],
             },
             {
               participantBId: myId,
-              OR: [{ bClearedAt: null }, { lastMessageAt: { gt: prisma.conversation.fields.bClearedAt } }],
+              OR: [
+                { bClearedAt: null },
+                {
+                  lastMessageAt: { gt: prisma.conversation.fields.bClearedAt },
+                },
+              ],
             },
           ],
         },
@@ -166,7 +224,9 @@ export async function getConversations(myId, { limit = 20, cursor }) {
   return {
     items: page.map((row) => toConversation(row, myId, unread)),
     hasNext,
-    nextCursor: hasNext ? encodeCursor(page[page.length - 1], 'lastMessageAt') : null,
+    nextCursor: hasNext
+      ? encodeCursor(page[page.length - 1], 'lastMessageAt')
+      : null,
   };
 }
 
@@ -175,7 +235,12 @@ export async function getConversations(myId, { limit = 20, cursor }) {
 export async function countUnreadConversations(myId) {
   const conversations = await prisma.conversation.findMany({
     where: { OR: [{ participantAId: myId }, { participantBId: myId }] },
-    select: { id: true, participantAId: true, aClearedAt: true, bClearedAt: true },
+    select: {
+      id: true,
+      participantAId: true,
+      aClearedAt: true,
+      bClearedAt: true,
+    },
   });
 
   const unread = await countUnread(conversations, myId);
@@ -188,13 +253,24 @@ export async function countUnreadConversations(myId) {
 async function findMyConversation(conversationId, myId) {
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
-    select: { id: true, participantAId: true, participantBId: true, aClearedAt: true, bClearedAt: true },
+    select: {
+      id: true,
+      participantAId: true,
+      participantBId: true,
+      aClearedAt: true,
+      bClearedAt: true,
+    },
   });
 
   if (!conversation) throw new NotFoundError('CONVERSATION_NOT_FOUND');
 
-  if (conversation.participantAId !== myId && conversation.participantBId !== myId) {
-    console.warn(`${conversationId}번 대화방은 ${myId}번 사용자의 방이 아니라서 404 로 답했어요.`);
+  if (
+    conversation.participantAId !== myId &&
+    conversation.participantBId !== myId
+  ) {
+    console.warn(
+      `${conversationId}번 대화방은 ${myId}번 사용자의 방이 아니라서 404 로 답했어요.`,
+    );
     throw new NotFoundError('CONVERSATION_NOT_FOUND');
   }
 
@@ -206,7 +282,11 @@ const historyFields = { ...messageFields, isRead: true };
 
 // 대화방의 메시지 - 가장 최근 메시지가 먼저다. 화면은 위로 올릴 때마다 그 앞을 limit 개씩 더 받는다.
 // after 를 주면 그 번호 뒤의 메시지를 오래된 것부터 준다 - 연결이 끊긴 사이에 온 메시지를 채울 때 쓴다.
-export async function getMessages(conversationId, myId, { limit = 20, cursor, after }) {
+export async function getMessages(
+  conversationId,
+  myId,
+  { limit = 20, cursor, after },
+) {
   const conversation = await findMyConversation(conversationId, myId);
   const clearedAt = myClearedAt(conversation, myId);
 
@@ -226,7 +306,11 @@ export async function getMessages(conversationId, myId, { limit = 20, cursor, af
     });
 
     // 더 있으면(hasNext) 화면은 마지막 번호로 다시 묻는다. 위로 올리는 커서와 방향이 달라 nextCursor 는 주지 않는다.
-    return { items: rows.slice(0, limit), hasNext: rows.length > limit, nextCursor: null };
+    return {
+      items: rows.slice(0, limit),
+      hasNext: rows.length > limit,
+      nextCursor: null,
+    };
   }
 
   const rows = await prisma.directMessage.findMany({
@@ -264,7 +348,10 @@ export async function markAsRead(conversationId, myId) {
     data: { isRead: true },
   });
 
-  const otherId = conversation.participantAId === myId ? conversation.participantBId : conversation.participantAId;
+  const otherId =
+    conversation.participantAId === myId
+      ? conversation.participantBId
+      : conversation.participantAId;
 
   return { readCount: count, otherId };
 }
@@ -273,7 +360,8 @@ export async function markAsRead(conversationId, myId) {
 // 두 사람이 모두 지운 메시지는 이제 아무에게도 안 보이니 그 메시지만 실제로 지운다.
 export async function clearConversation(conversationId, myId) {
   const conversation = await findMyConversation(conversationId, myId);
-  const field = conversation.participantAId === myId ? 'aClearedAt' : 'bClearedAt';
+  const field =
+    conversation.participantAId === myId ? 'aClearedAt' : 'bClearedAt';
 
   const { aClearedAt, bClearedAt } = await prisma.conversation.update({
     where: { id: conversationId },
@@ -284,7 +372,9 @@ export async function clearConversation(conversationId, myId) {
   if (aClearedAt && bClearedAt) {
     // 두 시각 가운데 이른 쪽까지가 «둘 다 지운» 메시지다.
     const both = aClearedAt < bClearedAt ? aClearedAt : bClearedAt;
-    await prisma.directMessage.deleteMany({ where: { conversationId, createdAt: { lte: both } } });
+    await prisma.directMessage.deleteMany({
+      where: { conversationId, createdAt: { lte: both } },
+    });
   }
 }
 
@@ -312,12 +402,18 @@ export async function sendMessage(conversationId, myId, content) {
     return created;
   });
 
-  return { message, participantAId: conversation.participantAId, participantBId: conversation.participantBId };
+  return {
+    message,
+    participantAId: conversation.participantAId,
+    participantBId: conversation.participantBId,
+  };
 }
 
 // 이 대화방의 상대 번호 - 내가 참여한 방이 아니면 404 에러를 던진다.
 export async function otherParticipantId(conversationId, myId) {
   const conversation = await findMyConversation(conversationId, myId);
 
-  return conversation.participantAId === myId ? conversation.participantBId : conversation.participantAId;
+  return conversation.participantAId === myId
+    ? conversation.participantBId
+    : conversation.participantAId;
 }

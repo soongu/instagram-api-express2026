@@ -16,7 +16,8 @@ const userReviewsQuerySchema = z.object({
 
 // 리뷰로 세는 글 - 답변(parentId 가 있는 글)과 숨긴 리뷰는 빼고 그 사람이 쓴 리뷰만.
 function isReviewBy(userId) {
-  return (review) => review.authorId === userId && review.parentId === null && !review.hidden;
+  return (review) =>
+    review.authorId === userId && review.parentId === null && !review.hidden;
 }
 
 // 최신 것부터 - 시각이 같으면 번호가 큰 것이 먼저다.
@@ -27,7 +28,9 @@ function byNewest(a, b) {
 
 // 최신순이라, 커서 다음 리뷰는 시각이 더 이르거나, 시각이 같고 번호가 더 작은 리뷰다.
 function afterCursor({ createdAt, id }) {
-  return (review) => review.createdAt <= createdAt && (review.createdAt < createdAt || review.id < id);
+  return (review) =>
+    review.createdAt <= createdAt &&
+    (review.createdAt < createdAt || review.id < id);
 }
 
 // 사용자 이름으로 글쓴이를 찾는다 - 없으면 404 를 보내고 null 을 돌려준다.
@@ -47,33 +50,45 @@ app.get('/api/users/:username', (req, res) => {
   const user = findUser(req, res);
   if (!user) return;
 
-  res.json({ id: user.id, username: user.username, reviewCount: reviews.filter(isReviewBy(user.id)).length });
+  res.json({
+    id: user.id,
+    username: user.username,
+    reviewCount: reviews.filter(isReviewBy(user.id)).length,
+  });
 });
 
 // 글쓴이 한 사람의 리뷰를 최신순으로 나눠 준다.
-app.get('/api/users/:username/reviews', validateQuery(userReviewsQuerySchema), (req, res) => {
-  const { limit = 3, cursor } = res.locals.query;
-  const user = findUser(req, res);
-  if (!user) return;
+app.get(
+  '/api/users/:username/reviews',
+  validateQuery(userReviewsQuerySchema),
+  (req, res) => {
+    const { limit = 3, cursor } = res.locals.query;
+    const user = findUser(req, res);
+    if (!user) return;
 
-  let list = reviews.filter(isReviewBy(user.id)).sort(byNewest);
+    let list = reviews.filter(isReviewBy(user.id)).sort(byNewest);
 
-  // 커서가 오면 «그 리뷰 다음» 부터다.
-  if (cursor) {
-    list = list.filter(afterCursor(decodeCursor(cursor)));
-  }
+    // 커서가 오면 «그 리뷰 다음» 부터다.
+    if (cursor) {
+      list = list.filter(afterCursor(decodeCursor(cursor)));
+    }
 
-  // 하나 더 꺼낸다 - 더 있는지 없는지를 «세지 않고» 알아내는 방법이다.
-  const rows = list.slice(0, limit + 1);
-  const hasNext = rows.length > limit;
-  const page = rows.slice(0, limit);
+    // 하나 더 꺼낸다 - 더 있는지 없는지를 «세지 않고» 알아내는 방법이다.
+    const rows = list.slice(0, limit + 1);
+    const hasNext = rows.length > limit;
+    const page = rows.slice(0, limit);
 
-  res.json({
-    items: page.map(({ id, content, createdAt }) => ({ id, content, createdAt })),
-    hasNext,
-    nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
-  });
-});
+    res.json({
+      items: page.map(({ id, content, createdAt }) => ({
+        id,
+        content,
+        createdAt,
+      })),
+      hasNext,
+      nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
+    });
+  },
+);
 
 // 이 서버의 실패는 { message } 하나로 답한다.
 app.use((err, req, res, next) => {

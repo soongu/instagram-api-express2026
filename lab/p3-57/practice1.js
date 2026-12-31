@@ -34,43 +34,53 @@ function byNewest(a, b) {
 
 // 최신순이라, 커서 다음 리뷰는 시각이 더 이르거나, 시각이 같고 번호가 더 작은 리뷰다.
 function afterCursor({ createdAt, id }) {
-  return (review) => review.createdAt <= createdAt && (review.createdAt < createdAt || review.id < id);
+  return (review) =>
+    review.createdAt <= createdAt &&
+    (review.createdAt < createdAt || review.id < id);
 }
 
 // 태그 하나가 달린 리뷰를 최신순으로 나눠 준다.
-app.get('/api/tags/:name/reviews', validateQuery(tagReviewsQuerySchema), (req, res) => {
-  const { limit = 3, cursor } = res.locals.query;
-  // 태그 이름은 저장한 모양으로 맞춘다 - 앞의 # 을 떼고 소문자로.
-  const name = req.params.name.replace(/^#/, '').toLowerCase();
+app.get(
+  '/api/tags/:name/reviews',
+  validateQuery(tagReviewsQuerySchema),
+  (req, res) => {
+    const { limit = 3, cursor } = res.locals.query;
+    // 태그 이름은 저장한 모양으로 맞춘다 - 앞의 # 을 떼고 소문자로.
+    const name = req.params.name.replace(/^#/, '').toLowerCase();
 
-  // 그런 이름의 태그가 없으면 404 - 태그는 있는데 달린 리뷰가 없으면(빈 목록) 구별한다.
-  const tag = tags.find((item) => item.name === name);
-  if (!tag) {
-    res.status(404).json({ message: '그런 태그는 없어요' });
-    return;
-  }
+    // 그런 이름의 태그가 없으면 404 - 태그는 있는데 달린 리뷰가 없으면(빈 목록) 구별한다.
+    const tag = tags.find((item) => item.name === name);
+    if (!tag) {
+      res.status(404).json({ message: '그런 태그는 없어요' });
+      return;
+    }
 
-  // 이 태그와 잇는 줄이 있는 리뷰만, 최신 것부터.
-  let list = reviews
-    .filter((review) => reviewTags.some((link) => link.reviewId === review.id && link.tagId === tag.id))
-    .sort(byNewest);
+    // 이 태그와 잇는 줄이 있는 리뷰만, 최신 것부터.
+    let list = reviews
+      .filter((review) =>
+        reviewTags.some(
+          (link) => link.reviewId === review.id && link.tagId === tag.id,
+        ),
+      )
+      .sort(byNewest);
 
-  // 커서가 오면 «그 리뷰 다음» 부터다.
-  if (cursor) {
-    list = list.filter(afterCursor(decodeCursor(cursor)));
-  }
+    // 커서가 오면 «그 리뷰 다음» 부터다.
+    if (cursor) {
+      list = list.filter(afterCursor(decodeCursor(cursor)));
+    }
 
-  // 하나 더 꺼낸다 - 더 있는지 없는지를 «세지 않고» 알아내는 방법이다.
-  const rows = list.slice(0, limit + 1);
-  const hasNext = rows.length > limit;
-  const page = rows.slice(0, limit);
+    // 하나 더 꺼낸다 - 더 있는지 없는지를 «세지 않고» 알아내는 방법이다.
+    const rows = list.slice(0, limit + 1);
+    const hasNext = rows.length > limit;
+    const page = rows.slice(0, limit);
 
-  res.json({
-    items: page.map(toItem),
-    hasNext,
-    nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
-  });
-});
+    res.json({
+      items: page.map(toItem),
+      hasNext,
+      nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
+    });
+  },
+);
 
 // 이 서버의 실패는 { message } 하나로 답한다.
 app.use((err, req, res, next) => {

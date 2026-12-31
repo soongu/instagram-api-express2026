@@ -2,11 +2,19 @@
 import { prisma } from '../db.js';
 import { BadRequestError, NotFoundError } from '../errors.js';
 import { encodeCursor, decodeCursor } from '../utils/cursor.js';
-import { notify, pushNew, findCaused, pushRemoved } from './notificationService.js';
+import {
+  notify,
+  pushNew,
+  findCaused,
+  pushRemoved,
+} from './notificationService.js';
 
 // 사용자 이름으로 사람의 번호를 찾는다 - 없으면 404 다.
 async function findUserId(username) {
-  const user = await prisma.user.findUnique({ where: { username }, select: { id: true } });
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true },
+  });
 
   if (!user) throw new NotFoundError('USER_NOT_FOUND');
 
@@ -17,7 +25,8 @@ async function findUserId(username) {
 async function findFollowing(username, followerId) {
   const followingId = await findUserId(username);
 
-  if (followingId === followerId) throw new BadRequestError('CANNOT_FOLLOW_SELF');
+  if (followingId === followerId)
+    throw new BadRequestError('CANNOT_FOLLOW_SELF');
 
   return followingId;
 }
@@ -40,24 +49,34 @@ export async function follow(username, followerId) {
   const followingId = await findFollowing(username, followerId);
 
   // 행을 넣는 일과 숫자를 고치는 일은 «함께» 끝나야 한다.
-  const { followerCount, notificationIds } = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.follow.createMany({
-      data: [{ followerId, followingId }],
-      skipDuplicates: true,
-    });
-
-    // 행이 새로 들어갔을 때만 팔로우받은 사람에게 알림을 남긴다 - 좋아요와 같다.
-    let notificationIds = [];
-    if (count === 1) {
-      const row = await tx.follow.findUnique({
-        where: { followerId_followingId: { followerId, followingId } },
-        select: { id: true },
+  const { followerCount, notificationIds } = await prisma.$transaction(
+    async (tx) => {
+      const { count } = await tx.follow.createMany({
+        data: [{ followerId, followingId }],
+        skipDuplicates: true,
       });
-      notificationIds = await notify(tx, { type: 'FOLLOW', receiverId: followingId, senderId: followerId, followId: row.id });
-    }
 
-    return { followerCount: await changeFollowerCount(tx, followingId, count), notificationIds };
-  });
+      // 행이 새로 들어갔을 때만 팔로우받은 사람에게 알림을 남긴다 - 좋아요와 같다.
+      let notificationIds = [];
+      if (count === 1) {
+        const row = await tx.follow.findUnique({
+          where: { followerId_followingId: { followerId, followingId } },
+          select: { id: true },
+        });
+        notificationIds = await notify(tx, {
+          type: 'FOLLOW',
+          receiverId: followingId,
+          senderId: followerId,
+          followId: row.id,
+        });
+      }
+
+      return {
+        followerCount: await changeFollowerCount(tx, followingId, count),
+        notificationIds,
+      };
+    },
+  );
 
   await pushNew(notificationIds);
   return { following: true, followerCount };
@@ -70,11 +89,18 @@ export async function unfollow(username, followerId) {
 
   const { followerCount, removed } = await prisma.$transaction(async (tx) => {
     // 팔로우가 남긴 알림 - 좋아요 취소와 같이 지우기 전에 찾아 둔다.
-    const removed = await findCaused(tx, { follow: { followerId, followingId } });
+    const removed = await findCaused(tx, {
+      follow: { followerId, followingId },
+    });
 
-    const { count } = await tx.follow.deleteMany({ where: { followerId, followingId } });
+    const { count } = await tx.follow.deleteMany({
+      where: { followerId, followingId },
+    });
 
-    return { followerCount: await changeFollowerCount(tx, followingId, -count), removed };
+    return {
+      followerCount: await changeFollowerCount(tx, followingId, -count),
+      removed,
+    };
   });
 
   pushRemoved(removed);
@@ -117,7 +143,12 @@ const LISTS = {
 
 // 그 사람의 팔로워 목록이나 팔로잉 목록 - 가장 최근에 팔로우한 행이 먼저다. 한 번에 limit 명씩 나눠 준다.
 // 줄마다 «보는 사람(viewerId)이 이 사람을 팔로우하고 있나» 를 함께 싣는다.
-export async function getFollowList(username, list, viewerId, { limit = 20, cursor }) {
+export async function getFollowList(
+  username,
+  list,
+  viewerId,
+  { limit = 20, cursor },
+) {
   const userId = await findUserId(username);
   const { by, person } = LISTS[list];
 
@@ -127,7 +158,11 @@ export async function getFollowList(username, list, viewerId, { limit = 20, curs
       // 커서는 사람이 아니라 «follows 의 행» 을 가리킨다 - 차례를 정하는 값이 그 행의 시각과 번호라서.
       ...(cursor ? afterCursor(decodeCursor(cursor)) : {}),
     },
-    select: { id: true, createdAt: true, [person]: { select: personFieldsFor(viewerId) } },
+    select: {
+      id: true,
+      createdAt: true,
+      [person]: { select: personFieldsFor(viewerId) },
+    },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
   });

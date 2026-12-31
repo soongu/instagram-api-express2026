@@ -22,7 +22,10 @@ function newestFirst(a, b) {
 
 // 커서가 가리키는 줄의 «다음» 인가 - 시각이 더 이르거나, 시각이 같고 번호가 더 작으면 다음이다.
 function isAfter(item, cursor) {
-  return item.createdAt < cursor.createdAt || (item.createdAt === cursor.createdAt && item.id < cursor.id);
+  return (
+    item.createdAt < cursor.createdAt ||
+    (item.createdAt === cursor.createdAt && item.id < cursor.id)
+  );
 }
 
 // 그 사람이 구독한 글쓴이 목록 - 가장 최근에 구독한 글쓴이가 먼저다. 한 번에 limit 명씩(없으면 5명) 나눠 준다.
@@ -50,13 +53,18 @@ app.get('/api/users/:username/subscriptions', (req, res) => {
     const author = users.find((one) => one.id === item.authorId);
     // 로그인한 사람이 이 글쓴이를 구독하고 있나.
     const isSubscribed = subscriptions.some(
-      (row) => row.subscriberId === res.locals.userId && row.authorId === author.id,
+      (row) =>
+        row.subscriberId === res.locals.userId && row.authorId === author.id,
     );
 
     return { id: author.id, username: author.username, isSubscribed };
   });
 
-  res.json({ items, hasNext, nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null });
+  res.json({
+    items,
+    hasNext,
+    nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
+  });
 });
 
 // 이 서버의 실패는 { message } 하나로 답한다. 로그인 확인과 커서 풀기가 넘긴 에러는 상태 코드를 들고 있다.

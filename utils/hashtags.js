@@ -23,7 +23,8 @@ export function extractHashtags(content) {
   // 이름을 맞춘 뒤 Set 에 담는다 - Set 은 같은 값을 한 번만 담고, 처음 들어온 차례를 그대로 지킨다.
   const names = [...new Set(tags.map(normalizeHashtag))];
 
-  if (names.some((name) => name.length > MAX_LENGTH)) throw new BadRequestError('HASHTAG_TOO_LONG');
+  if (names.some((name) => name.length > MAX_LENGTH))
+    throw new BadRequestError('HASHTAG_TOO_LONG');
   if (names.length > MAX_COUNT) throw new BadRequestError('TOO_MANY_HASHTAGS');
 
   return names;

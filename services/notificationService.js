@@ -8,11 +8,22 @@ import { emitToUsers } from '../realtime.js';
 // 내 게시물에 내가 누른 좋아요처럼 받는 사람이 곧 보낸 사람이면 남기지 않는다.
 // 알림을 남긴 행(좋아요 · 댓글 · 팔로우 가운데 하나)의 번호도 함께 적는다 - 그 행이 지워지면 데이터베이스가 알림도 지운다.
 // 보내지는 않고 남긴 알림의 번호만 돌려준다 - 트랜잭션이 끝난(커밋된) 뒤에 pushNew 로 보낸다.
-export async function notify(tx, { type, receiverId, senderId, postId, postLikeId, commentId, followId }) {
+export async function notify(
+  tx,
+  { type, receiverId, senderId, postId, postLikeId, commentId, followId },
+) {
   if (receiverId === senderId) return [];
 
   const { id } = await tx.notification.create({
-    data: { type, receiverId, senderId, postId, postLikeId, commentId, followId },
+    data: {
+      type,
+      receiverId,
+      senderId,
+      postId,
+      postLikeId,
+      commentId,
+      followId,
+    },
     select: { id: true },
   });
   return [id];
@@ -20,7 +31,10 @@ export async function notify(tx, { type, receiverId, senderId, postId, postLikeI
 
 // 같은 알림을 여러 사람에게 한 번에 남긴다 - 댓글 하나에 여러 사람을 멘션했을 때 쓴다.
 // 보낸 사람 자신은 이번에도 뺀다.
-export async function notifyMany(tx, { type, receiverIds, senderId, postId, commentId }) {
+export async function notifyMany(
+  tx,
+  { type, receiverIds, senderId, postId, commentId },
+) {
   // 받는 사람의 번호 차례로 남긴다 - 몇 번을 돌려도 같은 차례로 행이 들어간다.
   const data = [...receiverIds]
     .sort((a, b) => a - b)
@@ -28,7 +42,10 @@ export async function notifyMany(tx, { type, receiverIds, senderId, postId, comm
     .map((receiverId) => ({ type, receiverId, senderId, postId, commentId }));
 
   // createManyAndReturn 은 넣은 행들을 돌려준다 - notify 처럼 번호만 돌려준다.
-  const notifications = await tx.notification.createManyAndReturn({ data, select: { id: true } });
+  const notifications = await tx.notification.createManyAndReturn({
+    data,
+    select: { id: true },
+  });
   return notifications.map((notification) => notification.id);
 }
 
@@ -48,7 +65,15 @@ const notificationFields = {
   createdAt: true,
   postId: true,
   sender: { select: { id: true, username: true, profileImage: true } },
-  post: { select: { images: { select: { imageUrl: true }, orderBy: { imgOrder: 'asc' }, take: 1 } } },
+  post: {
+    select: {
+      images: {
+        select: { imageUrl: true },
+        orderBy: { imgOrder: 'asc' },
+        take: 1,
+      },
+    },
+  },
 };
 
 // 받은 행을 응답 모양으로 바꾼다 - 게시물의 첫 사진은 thumbnailUrl 로, 문장은 message 로.
@@ -72,7 +97,11 @@ export async function pushNew(ids) {
       select: { receiverId: true, ...notificationFields },
     });
     notifications.forEach(({ receiverId, ...notification }) => {
-      emitToUsers([receiverId], 'notification:new', toNotification(notification));
+      emitToUsers(
+        [receiverId],
+        'notification:new',
+        toNotification(notification),
+      );
     });
   } catch (error) {
     console.warn(`알림을 보내지 못했어요 - ${error.message}`);
@@ -81,7 +110,10 @@ export async function pushNew(ids) {
 
 // 좋아요·팔로우·댓글을 지우기 «전에» 부른다 - 그 행이 남긴 알림은 행과 함께 지워져서(Cascade) 지운 뒤에는 찾을 수 없다.
 export function findCaused(tx, where) {
-  return tx.notification.findMany({ where, select: { id: true, receiverId: true } });
+  return tx.notification.findMany({
+    where,
+    select: { id: true, receiverId: true },
+  });
 }
 
 // 트랜잭션이 끝난 뒤에 부른다 - 사라진 알림의 번호를 받는 사람의 연결에 보낸다.
@@ -102,7 +134,10 @@ function afterCursor({ createdAt, id }) {
 // 내 알림 목록 - 가장 최근 알림이 먼저다. 한 번에 limit 개씩 나눠 준다.
 export async function getNotifications(myId, { limit = 20, cursor }) {
   const rows = await prisma.notification.findMany({
-    where: { receiverId: myId, ...(cursor ? afterCursor(decodeCursor(cursor)) : {}) },
+    where: {
+      receiverId: myId,
+      ...(cursor ? afterCursor(decodeCursor(cursor)) : {}),
+    },
     select: notificationFields,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
@@ -127,7 +162,12 @@ export async function countUnseen(myId) {
   });
 
   const unseenCount = await prisma.notification.count({
-    where: { receiverId: myId, ...(notificationsSeenAt ? { createdAt: { gt: notificationsSeenAt } } : {}) },
+    where: {
+      receiverId: myId,
+      ...(notificationsSeenAt
+        ? { createdAt: { gt: notificationsSeenAt } }
+        : {}),
+    },
   });
 
   return { unseenCount };
@@ -135,7 +175,10 @@ export async function countUnseen(myId) {
 
 // 알림 패널을 열었다 - 지금까지 온 알림을 모두 «본» 것으로 친다. 알림 하나하나의 읽음은 바꾸지 않는다.
 export async function markSeen(myId) {
-  await prisma.user.update({ where: { id: myId }, data: { notificationsSeenAt: new Date() } });
+  await prisma.user.update({
+    where: { id: myId },
+    data: { notificationsSeenAt: new Date() },
+  });
 
   return { unseenCount: 0 };
 }

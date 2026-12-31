@@ -35,42 +35,48 @@ function byNewest(a, b) {
 
 // 최신순이라, 커서 다음 리뷰는 시각이 더 이르거나, 시각이 같고 번호가 더 작은 리뷰다 — 게시물 목록과 같은 방향이다.
 function afterCursor({ createdAt, id }) {
-  return (review) => review.createdAt <= createdAt && (review.createdAt < createdAt || review.id < id);
+  return (review) =>
+    review.createdAt <= createdAt &&
+    (review.createdAt < createdAt || review.id < id);
 }
 
 // 그 사람이 쓴 리뷰를 상품과 상관없이 모은다 — 리뷰를 쓴 사람의 번호를 주소에 둔다.
-app.get('/api/users/:id/reviews', validateQuery(reviewListQuerySchema), (req, res) => {
-  const { limit = 5, cursor } = res.locals.query;
-  const userId = Number(req.params.id);
+app.get(
+  '/api/users/:id/reviews',
+  validateQuery(reviewListQuerySchema),
+  (req, res) => {
+    const { limit = 5, cursor } = res.locals.query;
+    const userId = Number(req.params.id);
 
-  // 사람이 없으면 404 — 아직 리뷰를 쓰지 않은 사람(빈 목록)과 구별한다.
-  const user = users.find((item) => item.id === userId);
-  if (!user) {
-    res.status(404).json({ message: '그런 사람은 없어요' });
-    return;
-  }
+    // 사람이 없으면 404 — 아직 리뷰를 쓰지 않은 사람(빈 목록)과 구별한다.
+    const user = users.find((item) => item.id === userId);
+    if (!user) {
+      res.status(404).json({ message: '그런 사람은 없어요' });
+      return;
+    }
 
-  // 숨긴 리뷰는 빼고 그 사람의 리뷰만, 최신 것부터.
-  let list = reviews
-    .filter((review) => review.authorId === userId && !review.hidden)
-    .sort(byNewest);
+    // 숨긴 리뷰는 빼고 그 사람의 리뷰만, 최신 것부터.
+    let list = reviews
+      .filter((review) => review.authorId === userId && !review.hidden)
+      .sort(byNewest);
 
-  // 커서가 오면 «그 리뷰 다음» 부터다. 한 방향뿐이라 공용 커서를 그대로 쓴다.
-  if (cursor) {
-    list = list.filter(afterCursor(decodeCursor(cursor)));
-  }
+    // 커서가 오면 «그 리뷰 다음» 부터다. 한 방향뿐이라 공용 커서를 그대로 쓴다.
+    if (cursor) {
+      list = list.filter(afterCursor(decodeCursor(cursor)));
+    }
 
-  // 하나 더 꺼낸다 — 더 있는지 없는지를 «세지 않고» 알아내는 방법이다.
-  const rows = list.slice(0, limit + 1);
-  const hasNext = rows.length > limit;
-  const page = rows.slice(0, limit);
+    // 하나 더 꺼낸다 — 더 있는지 없는지를 «세지 않고» 알아내는 방법이다.
+    const rows = list.slice(0, limit + 1);
+    const hasNext = rows.length > limit;
+    const page = rows.slice(0, limit);
 
-  res.json({
-    items: page.map(toItem),
-    hasNext,
-    nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
-  });
-});
+    res.json({
+      items: page.map(toItem),
+      hasNext,
+      nextCursor: hasNext ? encodeCursor(page[page.length - 1]) : null,
+    });
+  },
+);
 
 // 이 서버의 실패는 { message } 하나로 답한다.
 app.use((err, req, res, next) => {

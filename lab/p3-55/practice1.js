@@ -41,13 +41,17 @@ function byOldest(a, b) {
 
 // 커서 다음 답변은 시각이 더 늦거나 시각이 같고 번호가 더 큰 답변이다.
 function afterCursor({ createdAt, id }) {
-  return (review) => review.createdAt >= createdAt && (review.createdAt > createdAt || review.id > id);
+  return (review) =>
+    review.createdAt >= createdAt &&
+    (review.createdAt > createdAt || review.id > id);
 }
 
 // 리뷰 하나에 달린 답변을 오래된 것부터 받는다. 한 페이지는 따로 정하지 않으면 3개다.
 function getReplies(productId, reviewId, { limit = 3, cursor }) {
   // 주소의 상품에 달린 리뷰인지 먼저 확인한다. 없는 리뷰와 답변이 없는 리뷰(빈 목록)를 구별한다.
-  const review = reviews.find((one) => one.id === reviewId && one.productId === productId);
+  const review = reviews.find(
+    (one) => one.id === reviewId && one.productId === productId,
+  );
   if (!review) throw fail(404, '그런 리뷰는 없어요');
 
   // 답변은 리뷰에만 달린다. 답변 번호로 물으면 400 으로 알린다.
@@ -71,11 +75,19 @@ function getReplies(productId, reviewId, { limit = 3, cursor }) {
   };
 }
 
-app.get('/api/products/:id/reviews/:reviewId/replies', validateQuery(replyListQuerySchema), (req, res) => {
-  const page = getReplies(Number(req.params.id), Number(req.params.reviewId), res.locals.query);
+app.get(
+  '/api/products/:id/reviews/:reviewId/replies',
+  validateQuery(replyListQuerySchema),
+  (req, res) => {
+    const page = getReplies(
+      Number(req.params.id),
+      Number(req.params.reviewId),
+      res.locals.query,
+    );
 
-  res.json(page);
-});
+    res.json(page);
+  },
+);
 
 // 이 서버의 실패는 { message } 하나로 답한다.
 app.use((err, req, res, next) => {
