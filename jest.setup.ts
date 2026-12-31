@@ -11,3 +11,6 @@ process.env.NAVER_CLIENT_ID = 'test-naver';
 
 // 요청을 허락할 화면 주소 - 테스트가 보내는 요청에는 Origin 헤더가 없어 이 값과 비교할 일이 없다.
 process.env.CORS_ORIGIN = 'http://localhost:5173';
+
+// 통합 테스트는 개발 DB 가 아니라 테스트 DB(compose 의 test-db · 5433)에 붙는다.
+process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5433/instagram_test';
